@@ -1,8 +1,38 @@
-import { registerRootComponent } from 'expo';
+export type FoodTiming = 'before' | 'after' | 'with' | 'none';
+export type DoseStatus = 'taken' | 'skipped' | 'missed';
+export type MedType    = 'tablet' | 'capsule' | 'syrup' | 'drops' | 'injection';
+export type TimeSlot   = 'morning' | 'afternoon' | 'evening' | 'night';
 
-import App from './App';
+export interface Medication {
+  id:          number;
+  name:        string;
+  dosage:      string;
+  foodTiming:  FoodTiming;
+  timesPerDay: number;
+  quantity:    number;
+  refillAt:    number;
+  type:        MedType;
+  timeSlots:   string;
+  startDate:   string | null;
+  endDate:     string | null;
+  notes:       string;
+  doctorName:  string;
+  createdAt:   string;
+}
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+export interface Reminder {
+  id:           number;
+  medicationId: number;
+  time:         string;
+  repeatDays:   string;
+  isActive:     number;
+}
+
+export interface DoseLog {
+  id:             number;
+  reminderId:     number;
+  medicationId:   number;
+  medicationName: string;
+  status:         DoseStatus;
+  loggedAt:       string;
+}
