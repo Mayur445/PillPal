@@ -37,7 +37,7 @@ Target users: Adults 40–60, non-tech users. Max 3 taps to add a medication.
 - [x] Med card: type emoji, name, dosage, timesPerDay, food tag, notes preview, refill alert
 - [x] Mark as Taken / Skip actions
 - [x] Done badge + faded card when taken
-- [x] Pull to refresh, empty state
+- [x] Pull to refresh (handleRefresh with setRefreshing true/false — fixed), empty state
 
 #### AddMedicationScreen
 - [x] Medication type selector (Tablet / Capsule / Syrup / Drops / Injection)
@@ -69,9 +69,16 @@ Target users: Adults 40–60, non-tech users. Max 3 taps to add a medication.
 - [x] Dose log with colored left border, icon dot, badge
 - [x] Empty state per filter
 
+### Notifications (src/notifications/scheduler.ts)
+- [x] WEEKLY trigger per selected day (fixed — was incorrectly using DAILY, ignoring repeatDays)
+- [x] DAY_MAP: sun=1, mon=2, tue=3, wed=4, thu=5, fri=6, sat=7 (Expo weekday convention)
+- [x] scheduleReminderNotification returns comma-joined notification IDs (one per day)
+- [x] cancelReminderNotification handles both single IDs and comma-joined IDs
+- [x] Local only (Expo Go SDK 53 limitation — no remote push)
+
 ### Other
 - [x] App.tsx — DB init guard with loading state, SafeAreaProvider
-- [x] Notifications — local only (Expo Go SDK 53 limitation)
+- [x] package.json — main set to "node_modules/expo/AppEntry.js" (fixed — was "index.ts" causing ConfigError crash)
 
 ### UI Design System
 - Background: #F8FAFC (cool off-white)
@@ -89,6 +96,9 @@ Target users: Adults 40–60, non-tech users. Max 3 taps to add a medication.
 - expo-notifications remote push not in Expo Go SDK 53 → local only
 - timesPerDay missing column → versioned migration system (PRAGMA user_version)
 - Tab bar overlapping Android nav buttons → useSafeAreaInsets in AppNavigator
+- **[Apr 2026] ConfigError on launch** → package.json `main` was `"index.ts"` (types file), fixed to `"node_modules/expo/AppEntry.js"`
+- **[Apr 2026] Notifications ignoring repeatDays** → scheduler was using DAILY trigger (fires every day); fixed to WEEKLY trigger per selected day using Expo's weekday convention
+- **[Apr 2026] Pull-to-refresh spinner not showing** → onRefresh was calling loadData directly (synchronous); fixed with dedicated handleRefresh that sets refreshing true/false
 
 ## Phase 2 (next)
 - [ ] Django project setup
