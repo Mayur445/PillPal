@@ -9,6 +9,7 @@ import HomeScreen from '../screens/HomeScreen';
 import AddMedicationScreen from '../screens/AddMedicationScreen';
 import ReminderSetupScreen from '../screens/ReminderSetupScreen';
 import HistoryScreen from '../screens/HistoryScreen';
+import AccountScreen from '../screens/AccountScreen';
 
 const Tab   = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -22,7 +23,7 @@ function HomeTabs() {
         headerShown: false,
         tabBarIcon: ({ focused }) => {
           const icons: Record<string, string> = {
-            Home: '💊', Add: '➕', History: '📋',
+            Home: '💊', Add: '➕', History: '📋', Account: '👤',
           };
           return (
             <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.4 }}>
@@ -55,6 +56,7 @@ function HomeTabs() {
       <Tab.Screen name="Home"    component={HomeScreen} />
       <Tab.Screen name="Add"     component={AddMedicationScreen} />
       <Tab.Screen name="History" component={HistoryScreen} />
+      <Tab.Screen name="Account" component={AccountScreen} />
     </Tab.Navigator>
   );
 }

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { getLogsByDateRange, getWeeklyAdherence } from '../db/logs';
 import { DoseLog } from '../types';
+import AccountScreen from '../screens/AccountScreen';
 
 const STATUS_META: Record<string, { color: string; bg: string; border: string; label: string; icon: string }> = {
   taken:   { color: '#065F46', bg: '#ECFDF5', border: '#A7F3D0', label: 'Taken',   icon: '✓' },
