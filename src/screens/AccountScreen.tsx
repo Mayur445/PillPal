@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getAccessToken, login, register, logout } from '../api/client';
+import { pushAll } from '../api/sync';
 
 function friendlyError(e: any): string {
   const raw = String(e?.message ?? e);
@@ -25,6 +26,8 @@ export default function AccountScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [syncing, setSyncing] = useState(false);
+  const [msg, setMsg] = useState('');
 
   useEffect(() => {
     getAccessToken().then(t => setLoggedIn(!!t));
@@ -49,8 +52,22 @@ export default function AccountScreen() {
     }
   }
 
+  async function backUp() {
+    setMsg('');
+    setSyncing(true);
+    try {
+      const n = await pushAll();
+      setMsg(`Backed up ${n} medication${n === 1 ? '' : 's'} ✅`);
+    } catch (e) {
+      setMsg('Backup failed. Check your internet and try again.');
+    } finally {
+      setSyncing(false);
+    }
+  }
+
   async function signOut() {
     await logout();
+    setMsg('');
     setLoggedIn(false);
   }
 
@@ -59,7 +76,13 @@ export default function AccountScreen() {
       <SafeAreaView style={s.container}>
         <View style={s.card}>
           <Text style={s.title}>Signed in ✅</Text>
-          <Text style={s.sub}>Cloud backup will be added in the next step.</Text>
+          <Text style={s.sub}>Back up your medicines and history to the cloud.</Text>
+          <TouchableOpacity style={s.btn} onPress={backUp} disabled={syncing}>
+            {syncing ? <ActivityIndicator color="#FFF" /> : (
+              <Text style={s.btnText}>Back up now</Text>
+            )}
+          </TouchableOpacity>
+          {!!msg && <Text style={s.hint}>{msg}</Text>}
           <TouchableOpacity style={[s.btn, s.btnOutline]} onPress={signOut}>
             <Text style={s.btnOutlineText}>Sign out</Text>
           </TouchableOpacity>
@@ -119,6 +142,6 @@ const s = StyleSheet.create({
   btnText: { color: '#FFF', fontSize: 16, fontWeight: '700' },
   btnOutline: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#2563EB', marginTop: 8 },
   btnOutlineText: { color: '#2563EB', fontSize: 16, fontWeight: '700' },
-  hint: { color: '#64748B', fontSize: 13, marginTop: 10, textAlign: 'center' },
+  hint: { color: '#64748B', fontSize: 13, marginTop: 10, marginBottom: 6, textAlign: 'center' },
   link: { color: '#2563EB', fontSize: 15, fontWeight: '600', marginTop: 16, textAlign: 'center' },
 });
