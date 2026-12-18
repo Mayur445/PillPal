@@ -1,14 +1,15 @@
 import React, { useCallback, useState } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity,
-  StyleSheet, RefreshControl,
+  StyleSheet, RefreshControl, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import { getAllMedications } from '../db/medications';
-import { getRemindersByMedication } from '../db/reminders';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { getAllMedications, deleteMedication } from '../db/medications';
+import { getRemindersByMedication, getReminderIdsForMedication, deleteRemindersByMedication } from '../db/reminders';
 import { logDose, getTodaysLogs, getStreakDays } from '../db/logs';
 import { Medication, DoseLog } from '../types';
+import { cancelNotificationsForReminders } from '../notifications/scheduler';
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -42,6 +43,7 @@ export default function HomeScreen() {
   const [todaysLogs,  setTodaysLogs]  = useState<DoseLog[]>([]);
   const [streak,      setStreak]      = useState(0);
   const [refreshing,  setRefreshing]  = useState(false);
+    const navigation = useNavigation<any>();
 
   const loadData = useCallback(() => {
     setMedications(getAllMedications());
@@ -62,6 +64,35 @@ export default function HomeScreen() {
     const reminderId = reminders[0]?.id ?? 0;
     logDose(reminderId, med.id, med.name, status);
     loadData();
+  };
+
+  const confirmDelete = (med: Medication) => {
+    Alert.alert(
+      `Delete ${med.name}?`,
+      'Its reminders will be removed. Past history is kept.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            const ids = getReminderIdsForMedication(med.id);
+            await cancelNotificationsForReminders(ids);
+            deleteRemindersByMedication(med.id);
+            deleteMedication(med.id);
+            loadData();
+          },
+        },
+      ],
+    );
+  };
+
+    const openMenu = (med: Medication) => {
+    Alert.alert(med.name, 'What would you like to do?', [
+      { text: 'Edit', onPress: () => navigation.navigate('EditMedication', { medication: med }) },
+      { text: 'Delete', style: 'destructive', onPress: () => confirmDelete(med) },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
   };
 
   const isDoneToday = (id: number) =>
@@ -103,6 +134,9 @@ export default function HomeScreen() {
               ? <View style={styles.doneBadge}><Text style={styles.doneBadgeText}>✓ Done</Text></View>
               : <View style={styles.pendingDot} />
             }
+            <TouchableOpacity onPress={() => openMenu(item)} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+              <Text style={{ fontSize: 22, color: '#64748B', marginLeft: 10 }}>⋯</Text>
+            </TouchableOpacity>
           </View>
           <Text style={styles.dosageRow}>
             {item.dosage}

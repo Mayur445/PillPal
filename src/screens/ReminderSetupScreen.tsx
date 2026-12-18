@@ -73,14 +73,14 @@ export default function ReminderSetupScreen() {
       const timeStr    = dateToTimeStr(exactTime);
       const reminderId = addReminder(params.medicationId, timeStr, daysStr);
       if (granted) await scheduleReminderNotification({ id: reminderId, medicationId: params.medicationId, time: timeStr, repeatDays: daysStr, isActive: 1 }, params.medicationName, med?.foodTiming ?? 'none');
-      Alert.alert('🔔 Reminder Set!', `Reminder at ${formatDisplayTime(timeStr)}.`, [{ text: 'Great!', onPress: () => nav.navigate('Home') }]);
+      Alert.alert('🔔 Reminder Set!', `Reminder at ${formatDisplayTime(timeStr)}.`, [{ text: 'Great!', onPress: () => nav.navigate('Main', { screen: 'Home' }) }]);
     } else {
       for (const [slot, timeStr] of Object.entries(slotTimes)) {
         const reminderId = addReminder(params.medicationId, timeStr, daysStr);
         if (granted) await scheduleReminderNotification({ id: reminderId, medicationId: params.medicationId, time: timeStr, repeatDays: daysStr, isActive: 1 }, params.medicationName, med?.foodTiming ?? 'none');
       }
       const times = Object.values(slotTimes).map(formatDisplayTime).join(', ');
-      Alert.alert('🔔 Reminders Set!', `You will be reminded at ${times}.`, [{ text: 'Great!', onPress: () => nav.navigate('Home') }]);
+      Alert.alert('🔔 Reminders Set!', `You will be reminded at ${times}.`, [{ text: 'Great!', onPress: () => nav.navigate('Main', { screen: 'Home' }) }]);
     }
   };
 

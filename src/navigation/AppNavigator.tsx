@@ -77,6 +77,17 @@ export default function AppNavigator() {
             headerTitleStyle: { fontWeight: '700', fontSize: 18 },
           }}
         />
+                <Stack.Screen
+          name="EditMedication"
+          component={AddMedicationScreen}
+          options={{
+            headerShown:      true,
+            title:            'Edit Medication',
+            headerStyle:      { backgroundColor: '#2563EB' },
+            headerTintColor:  '#FFFFFF',
+            headerTitleStyle: { fontWeight: '700', fontSize: 18 },
+          }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

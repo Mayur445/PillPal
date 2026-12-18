@@ -90,3 +90,13 @@ export async function cancelReminderNotification(notificationId: string): Promis
 export async function cancelAllNotifications(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
+
+export async function cancelNotificationsForReminders(reminderIds: number[]): Promise<void> {
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  for (const n of all) {
+    const rid = (n.content.data as any)?.reminderId;
+    if (reminderIds.includes(rid)) {
+      await Notifications.cancelScheduledNotificationAsync(n.identifier);
+    }
+  }
+}

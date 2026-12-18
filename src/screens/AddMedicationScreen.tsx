@@ -4,10 +4,10 @@ import {
   StyleSheet, ScrollView, Alert, Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { addMedication } from '../db/medications';
-import { FoodTiming, MedType, TimeSlot } from '../types';
+import { addMedication, updateMedication } from '../db/medications';
+import { Medication, FoodTiming, MedType, TimeSlot } from '../types';
 
 const MED_TYPES: { label: string; value: MedType; emoji: string; color: string; bg: string }[] = [
   { label: 'Tablet',    value: 'tablet',    emoji: '💊', color: '#1D4ED8', bg: '#EFF6FF' },
@@ -73,18 +73,23 @@ function SectionHeader({ emoji, bg, title, hint, req }: {
 
 export default function AddMedicationScreen() {
   const navigation = useNavigation<any>();
-  const [name,       setName]       = useState('');
-  const [dosage,     setDosage]     = useState('');
-  const [medType,    setMedType]    = useState<MedType>('tablet');
-  const [food,       setFood]       = useState<FoodTiming>('none');
-  const [timesPerDay,setTimes]      = useState(1);
-  const [slots,      setSlots]      = useState<TimeSlot[]>(['morning']);
-  const [quantity,   setQuantity]   = useState('');
-  const [refillAt,   setRefillAt]   = useState('');
-  const [notes,      setNotes]      = useState('');
-  const [doctorName, setDoctorName] = useState('');
-  const [startDate,  setStartDate]  = useState<Date | null>(null);
-  const [endDate,    setEndDate]    = useState<Date | null>(null);
+  const route = useRoute<any>();
+  const editing: Medication | undefined = route.params?.medication;
+
+  const [name,       setName]       = useState(editing?.name ?? '');
+  const [dosage,     setDosage]     = useState(editing?.dosage ?? '');
+  const [medType,    setMedType]    = useState<MedType>((editing?.type as MedType) ?? 'tablet');
+  const [food,       setFood]       = useState<FoodTiming>((editing?.foodTiming as FoodTiming) ?? 'none');
+  const [timesPerDay,setTimes]      = useState(editing?.timesPerDay ?? 1);
+  const [slots,      setSlots]      = useState<TimeSlot[]>(
+    editing?.timeSlots ? (editing.timeSlots.split(',') as TimeSlot[]) : ['morning']
+  );
+  const [quantity,   setQuantity]   = useState(editing && editing.quantity > 0 ? String(editing.quantity) : '');
+  const [refillAt,   setRefillAt]   = useState(editing ? String(editing.refillAt) : '');
+  const [notes,      setNotes]      = useState(editing?.notes ?? '');
+  const [doctorName, setDoctorName] = useState(editing?.doctorName ?? '');
+  const [startDate,  setStartDate]  = useState<Date | null>(editing?.startDate ? new Date(editing.startDate) : null);
+  const [endDate,    setEndDate]    = useState<Date | null>(editing?.endDate ? new Date(editing.endDate) : null);
   const [showStart,  setShowStart]  = useState(false);
   const [showEnd,    setShowEnd]    = useState(false);
   const [nameErr,    setNameErr]    = useState('');
@@ -119,6 +124,22 @@ export default function AddMedicationScreen() {
 
   const handleSave = () => {
     if (!validate()) return;
+
+    if (editing) {
+      updateMedication(
+        editing.id, name.trim(), dosage.trim(), food, timesPerDay,
+        parseInt(quantity) || 0, parseInt(refillAt) || 5,
+        medType, slots.join(','),
+        startDate ? toISODate(startDate) : null,
+        endDate   ? toISODate(endDate)   : null,
+        notes.trim(), doctorName.trim(),
+      );
+      Alert.alert('✓ Updated!', `${name.trim()} has been updated.`, [
+        { text: 'OK', onPress: () => navigation.goBack() },
+      ]);
+      return;
+    }
+
     const medId = addMedication(
       name.trim(), dosage.trim(), food, timesPerDay,
       parseInt(quantity) || 0, parseInt(refillAt) || 5,
@@ -141,11 +162,11 @@ export default function AddMedicationScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={editing ? [] : ['top']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
         <View style={styles.pageHeader}>
-          <Text style={styles.pageTitle}>Add Medication</Text>
+          <Text style={styles.pageTitle}>{editing ? 'Edit Medication' : 'Add Medication'}</Text>
           <Text style={styles.pageSub}>Fill in the details — takes under a minute</Text>
         </View>
 
@@ -246,7 +267,7 @@ export default function AddMedicationScreen() {
           <View style={styles.stockRow}>
             <View style={styles.stockField}>
               <Text style={styles.stockLabel}>Current quantity</Text>
-              <TextInput style={styles.stockInput} placeholder="30" value={quantity} onChangeText={setQuantity} keyboardType="numeric" placeholderTextColor="#9CA3AF" onBlur={smartRefill} />
+              <TextInput style={styles.stockInput} placeholder="30" value={quantity} onChangeText={setQuantity} keyboardType="numeric" placeholderTextColor="#9CA3AF" onBlur={() => { if (!editing) smartRefill(); }} />
               <Text style={styles.stockUnit}>tablets</Text>
             </View>
             <View style={styles.stockDivider} />
@@ -294,9 +315,11 @@ export default function AddMedicationScreen() {
         </View>
 
         <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-          <Text style={styles.saveBtnText}>Save Medication  →</Text>
+          <Text style={styles.saveBtnText}>{editing ? 'Save Changes  →' : 'Save Medication  →'}</Text>
         </TouchableOpacity>
-        <Text style={styles.saveNote}>You can set a reminder right after saving</Text>
+        <Text style={styles.saveNote}>
+          {editing ? 'Changes are saved on this phone' : 'You can set a reminder right after saving'}
+        </Text>
 
       </ScrollView>
     </SafeAreaView>

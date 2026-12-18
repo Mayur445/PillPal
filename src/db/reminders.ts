@@ -31,3 +31,13 @@ export function toggleReminder(id: number, isActive: boolean): void {
 export function deleteReminder(id: number): void {
   db.runSync(`DELETE FROM reminders WHERE id = ?`, [id]);
 }
+
+export function getReminderIdsForMedication(medicationId: number): number[] {
+  return db
+    .getAllSync<{ id: number }>(`SELECT id FROM reminders WHERE medicationId = ?`, [medicationId])
+    .map(r => r.id);
+}
+
+export function deleteRemindersByMedication(medicationId: number): void {
+  db.runSync(`DELETE FROM reminders WHERE medicationId = ?`, [medicationId]);
+}
